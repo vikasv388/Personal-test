@@ -1,0 +1,5 @@
+const generateReport = require("./report");
+
+console.log("Student Management System");
+
+generateReport();

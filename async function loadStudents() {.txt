@@ -1,0 +1,62 @@
+async function loadStudents() {
+    const response = await fetch("/api/students");
+    const students = await response.json();
+
+    const table = document.getElementById("studentList");
+
+    table.innerHTML = "";
+
+    students.forEach(student => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${student.name}</td>
+            <td>${student.rollNo}</td>
+            <td>${student.marks}</td>
+            <td>${student.grade}</td>
+            <td>
+                <button onclick="deleteStudent(${student.id})">
+                    Delete
+                </button>
+            </td>
+        `;
+
+        table.appendChild(row);
+    });
+}
+
+async function addStudent() {
+    const name = document.getElementById("name").value;
+    const rollNo = document.getElementById("rollNo").value;
+    const marks = Number(
+        document.getElementById("marks").value
+    );
+
+    const response = await fetch("/api/students", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, rollNo, marks })
+    });
+
+    if (!response.ok) {
+        const result = await response.json();
+        alert(result.error);
+        return;
+    }
+
+    document.getElementById("studentForm").reset();
+
+    loadStudents();
+}
+
+async function deleteStudent(id) {
+    await fetch(`/api/students/${id}`, {
+        method: "DELETE"
+    });
+
+    loadStudents();
+}
+
+loadStudents();
